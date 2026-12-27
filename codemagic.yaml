@@ -1,0 +1,56 @@
+workflows:
+  anymex-gate-ios:
+    name: AnymeX Gate iOS (Unsigned IPA)
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    environment:
+      flutter: "3.50.4"
+      xcode: latest
+      cocoapods: default
+      groups:
+        - study_gate
+    scripts:
+      - name: Check Xcode & Study Gate env
+        script: |
+          xcodebuild -version
+          if [ -z "$GATE_GIST_ID" ] || [ -z "$GATE_GITHUB_TOKEN" ]; then
+            echo "WARNING: GATE_GIST_ID or GATE_GITHUB_TOKEN not set in study_gate group"
+          else
+            echo "Study Gate secrets present"
+          fi
+      - name: Create .env asset file
+        script: |
+          cat > .env << EOF
+          AL_CLIENT_ID=${AL_CLIENT_ID:-}
+          AL_CLIENT_SECRET=${AL_CLIENT_SECRET:-}
+          SIMKL_CLIENT_ID=${SIMKL_CLIENT_ID:-}
+          SIMKL_CLIENT_SECRET=${SIMKL_CLIENT_SECRET:-}
+          MAL_CLIENT_ID=${MAL_CLIENT_ID:-}
+          MAL_CLIENT_SECRET=${MAL_CLIENT_SECRET:-}
+          CALLBACK_SCHEME=${CALLBACK_SCHEME:-}
+          GOOGLE_BOOKS_API_KEY=${GOOGLE_BOOKS_API_KEY:-}
+          GIT_CLIENT_ID=${GIT_CLIENT_ID:-}
+          GIT_CLIENT_SECRET=${GIT_CLIENT_SECRET:-}
+          GIT_CALLBACK_SCHEME=${GIT_CALLBACK_SCHEME:-}
+          COMMENTS_BASE_URL=${COMMENTS_BASE_URL:-}
+          BOT_BASE_URL=${BOT_BASE_URL:-}
+          BOT_API_SECRET=${BOT_API_SECRET:-}
+          TMDB_API_KEY=${TMDB_API_KEY:-}
+          WATCHIUM_SERVER_URL=${WATCHIUM_SERVER_URL:-}
+          WATCHIUM_API_TOKEN=${WATCHIUM_API_TOKEN:-}
+          EOF
+      - name: Get Flutter packages
+        script: flutter pub get
+      - name: Build unsigned iOS app
+        script: |
+          flutter build ios --release --no-codesign \
+            --dart-define=GATE_GIST_ID="$GATE_GIST_ID" \
+            --dart-define=GATE_GITHUB_TOKEN="$GATE_GITHUB_TOKEN"
+      - name: Package IPA
+        script: |
+          mkdir -p build/ios/iphoneos/Payload
+          ln -s ../Runner.app build/ios/iphoneos/Payload/Runner.app
+          cd build/ios/iphoneos
+          zip -qr AnymeX-Gate-iOS.ipa Payload
+    artifacts:
+      - build/ios/iphoneos/AnymeX-Gate-iOS.ipa
