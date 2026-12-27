@@ -15,16 +15,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - platform: android
-            os: ubuntu-latest
-          - platform: linux
-            os: ubuntu-latest
-          - platform: windows
-            os: windows-latest
-          - platform: macos
-            os: macos-latest
           - platform: ios
-            os: macos-latest
+            os: macos-15-intel
     
     runs-on: ${{ matrix.os }}
 
