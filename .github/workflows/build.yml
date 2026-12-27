@@ -16,7 +16,7 @@ jobs:
       matrix:
         include:
           - platform: ios
-            os: macos-latest
+            os: macos-15-intel
     
     runs-on: ${{ matrix.os }}
 
@@ -205,6 +205,19 @@ jobs:
           mv app-x86_64-release.apk AnymeX-Android-x86_64.apk
           mv app-release.apk AnymeX-Android-universal.apk
       
+      - name: Select Xcode 26 (for iOS 26 SDK)
+        if: matrix.platform == 'ios'
+        run: |
+          XCODE_APP=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -n 1)
+          if [ -n "$XCODE_APP" ]; then
+            echo "Selecting $XCODE_APP"
+            sudo xcode-select -s "$XCODE_APP/Contents/Developer"
+          else
+            echo "Xcode 26 not found; available:"
+            ls -d /Applications/Xcode*.app
+          fi
+          xcodebuild -version
+
       - name: Build iOS
         if: matrix.platform == 'ios'
         env:
