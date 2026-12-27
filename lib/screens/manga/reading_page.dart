@@ -12,11 +12,12 @@ import 'package:anymex/widgets/anymex_widgets/anymex_bottomsheet.dart';
 import 'package:anymex/widgets/anymex_widgets/anymex_titlebar.dart';
 import 'package:anymex/widgets/common/anymex_scaffold.dart';
 import 'package:anymex/widgets/common/reader_chapters_panel.dart';
+import 'package:anymex/widgets/study_gate_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 
-class ReadingPage extends StatefulWidget {
+class ReadingPage extends StatelessWidget {
   final Media anilistData;
   final List<Chapter> chapterList;
   final Chapter currentChapter;
@@ -31,10 +32,38 @@ class ReadingPage extends StatefulWidget {
   });
 
   @override
-  State<ReadingPage> createState() => _ReadingPageState();
+  Widget build(BuildContext context) {
+    return StudyGateBarrier(
+      mediaType: 'manga',
+      contentId: '${anilistData.id}_${currentChapter.number}',
+      child: _ReadingPageBody(
+        anilistData: anilistData,
+        chapterList: chapterList,
+        currentChapter: currentChapter,
+        shouldTrack: shouldTrack,
+      ),
+    );
+  }
 }
 
-class _ReadingPageState extends State<ReadingPage> {
+class _ReadingPageBody extends StatefulWidget {
+  final Media anilistData;
+  final List<Chapter> chapterList;
+  final Chapter currentChapter;
+  final bool shouldTrack;
+
+  const _ReadingPageBody({
+    required this.anilistData,
+    required this.chapterList,
+    required this.currentChapter,
+    required this.shouldTrack,
+  });
+
+  @override
+  State<_ReadingPageBody> createState() => _ReadingPageState();
+}
+
+class _ReadingPageState extends State<_ReadingPageBody> {
   late final ReaderController controller =
       Get.put(ReaderController(shouldTrack: widget.shouldTrack));
   final FocusNode _focusNode = FocusNode();

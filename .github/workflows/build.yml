@@ -221,7 +221,9 @@ jobs:
           P12_PASSWORD: ${{ secrets.P12_PASSWORD }}
         run: |
           flutter pub get
-          flutter build ios --release --no-codesign
+          flutter build ios --release --no-codesign \
+            --dart-define=GATE_GIST_ID=${{ secrets.GATE_GIST_ID }} \
+            --dart-define=GATE_GITHUB_TOKEN=${{ secrets.GATE_GITHUB_TOKEN }}
           mkdir -p build/ios/iphoneos/Payload
           ln -s ../Runner.app build/ios/iphoneos/Payload/Runner.app
           if [ -n "$P12_BASE64" ] && [ -n "$PROVISIONING_PROFILE_BASE64" ] && [ -n "$P12_PASSWORD" ]; then

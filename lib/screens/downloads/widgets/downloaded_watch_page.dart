@@ -21,10 +21,11 @@ import 'package:anymex/screens/anime/watch/controls/widgets/sync_subs_popup.dart
 import 'package:anymex/screens/anime/watch/controls/widgets/tracks_popup.dart';
 import 'package:anymex/screens/anime/watch/controls/widgets/player_settings_pane.dart';
 import 'package:anymex/services/cast/widgets/cast_device_dialog.dart';
+import 'package:anymex/widgets/study_gate_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-class DownloadedWatchPage extends StatefulWidget {
+class DownloadedWatchPage extends StatelessWidget {
   final DownloadedEpisodeMeta episode;
   final List<DownloadedEpisodeMeta> allEpisodes;
   final DownloadedMediaMeta meta;
@@ -39,10 +40,38 @@ class DownloadedWatchPage extends StatefulWidget {
   });
 
   @override
-  State<DownloadedWatchPage> createState() => _DownloadedWatchPageState();
+  Widget build(BuildContext context) {
+    return StudyGateBarrier(
+      mediaType: 'anime',
+      contentId: '${summary.folderName}_${episode.number}',
+      child: _DownloadedWatchPageBody(
+        episode: episode,
+        allEpisodes: allEpisodes,
+        meta: meta,
+        summary: summary,
+      ),
+    );
+  }
 }
 
-class _DownloadedWatchPageState extends State<DownloadedWatchPage> {
+class _DownloadedWatchPageBody extends StatefulWidget {
+  final DownloadedEpisodeMeta episode;
+  final List<DownloadedEpisodeMeta> allEpisodes;
+  final DownloadedMediaMeta meta;
+  final DownloadedMediaSummary summary;
+
+  const _DownloadedWatchPageBody({
+    required this.episode,
+    required this.allEpisodes,
+    required this.meta,
+    required this.summary,
+  });
+
+  @override
+  State<_DownloadedWatchPageBody> createState() => _DownloadedWatchPageState();
+}
+
+class _DownloadedWatchPageState extends State<_DownloadedWatchPageBody> {
   late PlayerController _controller;
   late DownloadedEpisodeMeta _currentEpMeta;
   final downloadController = Get.find<DownloadController>();

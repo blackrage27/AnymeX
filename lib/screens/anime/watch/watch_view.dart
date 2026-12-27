@@ -30,6 +30,7 @@ import 'package:anymex/controllers/services/torrent/torrent_service.dart';
 import 'package:anymex/controllers/settings/settings.dart';
 import 'package:anymex/utils/color_extractor.dart';
 import 'package:anymex/widgets/common/anymex_scaffold.dart';
+import 'package:anymex/widgets/study_gate_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -57,7 +58,7 @@ class _WatchiumOverlays extends StatelessWidget {
   }
 }
 
-class WatchScreen extends StatefulWidget {
+class WatchScreen extends StatelessWidget {
   final model.Video episodeSrc;
   final Episode currentEpisode;
   final List<Episode> episodeList;
@@ -77,10 +78,46 @@ class WatchScreen extends StatefulWidget {
   });
 
   @override
-  State<WatchScreen> createState() => _WatchScreenState();
+  Widget build(BuildContext context) {
+    return StudyGateBarrier(
+      mediaType: 'anime',
+      contentId: '${anilistData.id}_${currentEpisode.number}',
+      child: _WatchScreenBody(
+        episodeSrc: episodeSrc,
+        currentEpisode: currentEpisode,
+        episodeList: episodeList,
+        anilistData: anilistData,
+        episodeTracks: episodeTracks,
+        shouldTrack: shouldTrack,
+        activeServerStream: activeServerStream,
+      ),
+    );
+  }
 }
 
-class _WatchScreenState extends State<WatchScreen> {
+class _WatchScreenBody extends StatefulWidget {
+  final model.Video episodeSrc;
+  final Episode currentEpisode;
+  final List<Episode> episodeList;
+  final anymex.Media anilistData;
+  final List<model.Video> episodeTracks;
+  final bool shouldTrack;
+  final ActiveServerStream? activeServerStream;
+  const _WatchScreenBody({
+    required this.episodeSrc,
+    required this.currentEpisode,
+    required this.episodeList,
+    required this.anilistData,
+    required this.episodeTracks,
+    this.shouldTrack = true,
+    this.activeServerStream,
+  });
+
+  @override
+  State<_WatchScreenBody> createState() => _WatchScreenState();
+}
+
+class _WatchScreenState extends State<_WatchScreenBody> {
   late PlayerController controller;
   Worker? _inRoomWorker;
 
