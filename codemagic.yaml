@@ -39,10 +39,20 @@ workflows:
           WATCHIUM_SERVER_URL=${WATCHIUM_SERVER_URL:-}
           WATCHIUM_API_TOKEN=${WATCHIUM_API_TOKEN:-}
           EOF
+      - name: Install Rust (for rhttp)
+        script: |
+          if ! command -v cargo >/dev/null 2>&1; then
+            curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --default-toolchain stable
+          fi
+          export PATH="$HOME/.cargo/bin:$PATH"
+          rustup target add aarch64-apple-ios
+          echo "PATH=$HOME/.cargo/bin:$PATH" >> "$CM_ENV"
+          cargo --version
       - name: Get Flutter packages
         script: flutter pub get
       - name: Build unsigned iOS app
         script: |
+          export PATH="$HOME/.cargo/bin:$PATH"
           flutter build ios --release --no-codesign --config-only \
             --dart-define=GATE_GIST_ID="$GATE_GIST_ID" \
             --dart-define=GATE_GITHUB_TOKEN="$GATE_GITHUB_TOKEN"
